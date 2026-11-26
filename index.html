@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Omzetdashboard | Café De Binnenplaats</title>
+<style>
+  :root {
+    --canvas: #f1f5f2;
+    --ink: #172b23;
+    --muted: #4e6258;
+    --forest: #12382c;
+    --green: #21684f;
+    --mint: #c5efda;
+    --light: #e9f3ed;
+    --line: #d9e6de;
+    --white: #fff;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    color: var(--ink);
+    background: var(--canvas);
+  }
+  *, *::before, *::after { box-sizing: border-box; }
+  body { margin: 0; }
+  h1, h2, h3, p, figure, dl, dd { margin: 0; }
+  .wrap { width: min(100% - 3rem, 76rem); margin-inline: auto; }
+  header { background: var(--forest); color: var(--white); }
+  .masthead {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: .8rem 2rem; flex-wrap: wrap; padding-block: 1.15rem;
+    border-bottom: 1px solid #fff3;
+  }
+  .brand { display: flex; align-items: center; gap: .7rem; font-size: .98rem; font-weight: 650; }
+  .brand-mark { width: 1.8rem; height: 1.8rem; border: 1px solid #84b59f; border-radius: .45rem; display: grid; place-items: center; }
+  .brand-mark::before { content: ""; width: .78rem; height: .88rem; border: 2px solid var(--mint); border-radius: .5rem .5rem 0 0; }
+  .period { color: #daf1e6; font-size: .9rem; }
+  .hero { padding-block: clamp(1.7rem, 4vw, 2.75rem) 4.4rem; }
+  h1 { font-size: clamp(1.95rem, 5vw, 3.25rem); font-weight: 670; letter-spacing: -.045em; line-height: 1.08; text-wrap: balance; }
+  .hero p { color: #cbe5d8; margin-top: .6rem; }
+  main { margin-top: -2.45rem; position: relative; }
+  .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .8rem; }
+  .metric, .panel { background: var(--white); border: 1px solid var(--line); border-radius: .9rem; }
+  .metric { padding: .96rem 1.05rem 1rem; }
+  dt { color: var(--muted); font-size: .9rem; font-weight: 650; }
+  dd { margin-top: .25rem; font-size: clamp(1.12rem, 2.25vw, 1.85rem); font-weight: 720; letter-spacing: -.045em; white-space: nowrap; }
+  .metric-note { display: block; font-weight: 400; letter-spacing: normal; white-space: normal; color: var(--muted); margin-top: .22rem; font-size: .82rem; line-height: 1.35; }
+  .panels { display: grid; grid-template-columns: minmax(0, 1.14fr) minmax(0, 1fr); gap: 1rem; margin-top: 1rem; }
+  .panel { display: flex; flex-direction: column; min-width: 0; padding: clamp(.85rem, 2vw, 1.35rem); }
+  .panel-head { display: flex; justify-content: space-between; gap: .4rem 1rem; flex-wrap: wrap; align-items: flex-start; margin-bottom: 1.05rem; }
+  h2 { font-size: clamp(1.23rem, 2.5vw, 1.65rem); line-height: 1.15; letter-spacing: -.035em; font-weight: 680; }
+  .units, .note { color: var(--muted); font-size: .86rem; line-height: 1.45; }
+  .units { margin-top: .28rem; }
+  .badge { border-radius: .35rem; background: var(--light); color: #15503b; padding: .25rem .55rem; font-size: .84rem; font-weight: 650; white-space: nowrap; }
+  .week-chart { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .45rem; }
+  .axis { height: 9.75rem; display: flex; flex-direction: column; justify-content: space-between; color: var(--muted); text-align: right; font-size: .75rem; line-height: 1; }
+  .weekdays { display: grid; grid-template-columns: repeat(7, 1fr); position: relative; min-width: 0; }
+  .weekdays::before { content: ""; position: absolute; inset: 0 0 auto; height: 9.75rem; border-bottom: 1px solid var(--line); background: repeating-linear-gradient(to bottom, var(--line) 0 1px, transparent 1px 20%); }
+  .weekday { text-align: center; min-width: 0; }
+  .column { display: flex; align-items: flex-end; justify-content: center; position: relative; height: 9.75rem; }
+  .column-fill { height: var(--fill); width: min(2.35rem, 70%); background: #79a991; border-radius: .3rem .3rem 0 0; }
+  .busy .column-fill { background: var(--green); }
+  .day-value { position: absolute; bottom: clamp(.25rem, calc(var(--fill) + .24rem), 90%); color: var(--ink); font-size: clamp(.7rem, 1.35vw, .86rem); font-weight: 650; line-height: 1.1; }
+  .weekday:nth-child(6) .day-value { color: white; }
+  .day { display: block; margin-top: .32rem; font-size: .86rem; color: var(--muted); }
+  .busy .day { color: #15503b; font-weight: 700; }
+  .products { margin: 0; padding: 0; list-style: none; display: grid; gap: .53rem; }
+  .row-label { display: flex; justify-content: space-between; align-items: baseline; gap: .45rem; font-size: .9rem; line-height: 1.3; }
+  .row-label strong { white-space: nowrap; }
+  .rail { height: .46rem; margin-top: .23rem; border-radius: 1rem; background: var(--light); overflow: hidden; }
+  .rail span { display: block; width: var(--fill); height: 100%; border-radius: inherit; background: #79a991; }
+  .leader .rail span, .accent .rail span { background: var(--green); }
+  .note { margin-block: .7rem .85rem; }
+  .action { background: var(--light); padding: .72rem .8rem; border-radius: .5rem; margin-top: auto; line-height: 1.45; font-size: .9rem; }
+  .action strong { color: #15503b; margin-right: .35em; }
+  .wide { grid-column: 1 / -1; }
+  .comparisons { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem 1.35rem; }
+  .comparison { border-left: 2px solid var(--line); padding-left: .8rem; }
+  h3 { font-size: .99rem; margin-bottom: .45rem; }
+  .comparison-row + .comparison-row { margin-top: .57rem; }
+  footer { padding-block: 1rem 1.6rem; color: var(--muted); line-height: 1.45; font-size: .82rem; }
+  @media (max-width: 780px) {
+    .wrap { width: min(100% - 2rem, 76rem); }
+    .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    dd { font-size: clamp(1.12rem, 4.6vw, 1.85rem); }
+    .panels { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 475px) {
+    .wrap { width: calc(100% - 1.25rem); }
+    .masthead { padding-block: .8rem; }
+    .metrics { gap: .5rem; }
+    .metric { padding: .7rem .58rem; }
+    .panels { margin-top: .65rem; gap: .65rem; }
+    .comparisons { grid-template-columns: minmax(0, 1fr); }
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="masthead">
+        <span class="brand"><span class="brand-mark" aria-hidden="true"></span>Café De Binnenplaats</span>
+        <p class="period"><time datetime="2025-10-01">1 oktober 2025</time> t/m <time datetime="2026-10-04">4 oktober 2026</time></p>
+      </div>
+      <div class="hero">
+        <h1>Omzetdashboard</h1>
+        <p>De Koepel, Haarlem · Fictieve gegevens</p>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <dl class="metrics" aria-label="Kerncijfers">
+      <div class="metric"><dt>Omzet</dt><dd>€ 1.173.755,78<span class="metric-note">Inclusief btw, zonder fooi</span></dd></div>
+      <div class="metric"><dt>Aantal bonnen</dt><dd>35.984<span class="metric-note">Unieke bonnummers</span></dd></div>
+      <div class="metric"><dt>Gemiddelde bon</dt><dd>€ 32,62<span class="metric-note">Inclusief btw, zonder fooi</span></dd></div>
+      <div class="metric"><dt>Brutomarge</dt><dd>€ 723.040,51<span class="metric-note">68,5% van omzet excl. btw</span></dd></div>
+    </dl>
+    <section class="panels" aria-label="Inzichten en acties">
+      <article class="panel" aria-labelledby="week-title">
+        <div class="panel-head">
+          <div><h2 id="week-title">Omzet per weekdag</h2><p class="units">Gemiddeld per dag met bonnen, in euro</p></div>
+          <span class="badge">57,7% op vr–zo</span>
+        </div>
+        <figure aria-labelledby="week-title">
+          <div class="week-chart">
+            <div class="axis" aria-hidden="true"><span>5.000</span><span>4.000</span><span>3.000</span><span>2.000</span><span>1.000</span><span>0</span></div>
+            <div class="weekdays">
+                <div class="weekday">
+                  <div class="column" style="--fill:36.885200000000005%">
+                    <span class="day-value">1.844</span><span class="column-fill" aria-hidden="true"></span>
+                  </div>
+                  <span class="day">Ma</span>
+                </div>
+                <div class="weekday">
+                  <div class="column" style="--fill:37.5784%">
+                    <span class="day-value">1.879</span><span class="column-fill" aria-hidden="true"></span>
+                  </div>
+                  <span class="day">Di</span>
+                </div>
+                <div class="weekday">
+                  <div class="column" style="--fill:60.165400000000005%">
+                    <span class="day-value">3.008</span><span class="column-fill" aria-hidden="true"></span>
+                  </div>
+                  <span class="day">Wo</span>
+                </div>
+                <div class="weekday">
+                  <div class="column" style="--fill:63.7618%">
+                    <span class="day-value">3.188</span><span class="column-fill" aria-hidden="true"></span>
+                  </div>
+                  <span class="day">Do</span>
+                </div>
+                <div class="weekday busy">
+                  <div class="column" style="--fill:80.2072%">
+                    <span class="day-value">4.010</span><span class="column-fill" aria-hidden="true"></span>
+                  </div>
+                  <span class="day">Vr</span>
+                </div>
+                <div class="weekday busy">
+                  <div class="column" style="--fill:99.2272%">
+                    <span class="day-value">4.961</span><span class="column-fill" aria-hidden="true"></span>
+                  </div>
+                  <span class="day">Za</span>
+                </div>
+                <div class="weekday busy">
+                  <div class="column" style="--fill:76.3114%">
+                    <span class="day-value">3.816</span><span class="column-fill" aria-hidden="true"></span>
+                  </div>
+                  <span class="day">Zo</span>
+                </div>
+            </div>
+          </div>
+        </figure>
+        <p class="note">Lunch levert gemiddeld € 761 productmarge per dag met lunchverkoop.</p>
+        <p class="action"><strong>Actie</strong> Plan voorraad en keukenvoorbereiding rond de weekendlunch en toets extra uren aan loon en verspilling.</p>
+      </article>
+
+      <article class="panel" aria-labelledby="products-title">
+        <div class="panel-head">
+          <div><h2 id="products-title">Producten met de meeste marge</h2><p class="units">Totale productmarge per product, excl. btw</p></div>
+        </div>
+        <figure aria-labelledby="products-title">
+          <ol class="products">
+              <li class="product leader">
+                <div class="row-label"><span>Cappuccino</span><strong>€ 30.155</strong></div>
+                <div class="rail" aria-hidden="true"><span style="--fill:94.2356875%"></span></div>
+              </li>
+              <li class="product">
+                <div class="row-label"><span>Poke bowl</span><strong>€ 27.816</strong></div>
+                <div class="rail" aria-hidden="true"><span style="--fill:86.92353125%"></span></div>
+              </li>
+              <li class="product">
+                <div class="row-label"><span>Tosti ham-kaas</span><strong>€ 25.586</strong></div>
+                <div class="rail" aria-hidden="true"><span style="--fill:79.95634374999999%"></span></div>
+              </li>
+              <li class="product">
+                <div class="row-label"><span>Club sandwich</span><strong>€ 25.539</strong></div>
+                <div class="rail" aria-hidden="true"><span style="--fill:79.80815625000001%"></span></div>
+              </li>
+              <li class="product">
+                <div class="row-label"><span>Broodje kroket (2)</span><strong>€ 24.905</strong></div>
+                <div class="rail" aria-hidden="true"><span style="--fill:77.82678125%"></span></div>
+              </li>
+          </ol>
+        </figure>
+        <p class="note">De top vijf levert 18,5% van de productmarge. Slagroom brengt € 0,58 per stuk op, havermelk € 0,31.</p>
+        <p class="action"><strong>Actie</strong> Houd de vijf koplopers op voorraad en controleer de werkelijke portiekosten van slagroom en havermelk.</p>
+      </article>
+
+      <article class="panel wide" aria-labelledby="weather-title">
+        <div class="panel-head">
+          <div><h2 id="weather-title">Weer en evenementen</h2><p class="units">Gemiddelde omzet per dag op dezelfde schaal, van € 0 tot € 8.000</p></div>
+        </div>
+        <figure class="comparisons" aria-labelledby="weather-title">
+            <div class="comparison">
+              <h3>Terras bij warm en koeler weer</h3>
+              <div class="comparison-row accent">
+                <div class="row-label"><span>Vanaf 20 °C · 26 dagen</span><strong>€ 1.614</strong></div>
+                <div class="rail" aria-hidden="true"><span style="--fill:20.173750000000002%"></span></div>
+              </div>
+              <div class="comparison-row">
+                <div class="row-label"><span>Koeler · 53 dagen</span><strong>€ 733</strong></div>
+                <div class="rail" aria-hidden="true"><span style="--fill:9.168000000000001%"></span></div>
+              </div>
+            </div>
+            <div class="comparison">
+              <h3>Hele zaak op zaterdagen</h3>
+              <div class="comparison-row accent">
+                <div class="row-label"><span>Met evenement · 5 dagen</span><strong>€ 7.246</strong></div>
+                <div class="rail" aria-hidden="true"><span style="--fill:90.5805%"></span></div>
+              </div>
+              <div class="comparison-row">
+                <div class="row-label"><span>Zonder evenement · 17 dagen</span><strong>€ 4.561</strong></div>
+                <div class="rail" aria-hidden="true"><span style="--fill:57.01499999999999%"></span></div>
+              </div>
+            </div>
+        </figure>
+        <p class="note">Vergelijking binnen dezelfde weekdag en maand. Bij het weer zijn dagen met een evenement buiten beschouwing gelaten. De verschillen zijn een planningssignaal.</p>
+        <p class="action"><strong>Actie</strong> Zet terrasvoorraad klaar op warme dagen en registreer bij evenementen omzet, extra uren en verspilling apart.</p>
+      </article>
+    </section>
+    <footer>Bron: analyse café De Binnenplaats. Brutomarge is omzet zonder btw min productkosten. Identieke kassaregels tellen voorlopig mee.</footer>
+  </main>
+</body>
+</html>
